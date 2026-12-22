@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, HashRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { ProjectProvider, useProject } from './context/ProjectContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -16,6 +16,8 @@ import UpdateGate from './components/UpdateGate';
 import ErrorBoundary from './components/ErrorBoundary';
 import PageLoader from './components/PageLoader';
 import { API_BASE_URL } from './config';
+import { waitForBackend, canReplaceProject } from './utils/openProjectFile';
+import { customConfirm } from './utils/dialogs';
 
 // The big screens load when first opened, so the app starts without waiting for all of them
 const ParcelCalculator = lazy(() => import('./pages/ParcelCalculator'));
@@ -33,7 +35,10 @@ function AppContent() {
   const { user, loading } = useAuth();
   const toast = useToast();
   const {
-    loadProjectData
+    loadProjectData,
+    projectPath,
+    hasUnsavedChanges,
+    saveActiveProject
   } = useProject();
 
   const isElectron = typeof window !== 'undefined' && !!window.electronAPI;
@@ -57,12 +62,25 @@ function AppContent() {
     }
   }, [user, loading, location.pathname, navigate]);
 
-  // Wire up Electron file-open IPC
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.electronAPI) return;
+  // Open double-clicked project files. The ref gives the async code below the current values.
+  const latest = useRef(null);
+  latest.current = { loadProjectData, projectPath, hasUnsavedChanges, saveActiveProject, navigate, toast, path: location.pathname };
+  const openingFile = useRef(false);
 
-    const handleLoadFile = async (filePath) => {
+  useEffect(() => {
+    // Nothing is taken before login: the file stays waiting and opens right after it
+    if (!window.electronAPI?.takePendingProjectFile || loading || !user) return;
+
+    const openFile = async (filePath) => {
       try {
+        const replace = await canReplaceProject({
+          hasUnsavedChanges: latest.current.hasUnsavedChanges,
+          projectPath: latest.current.projectPath,
+          save: () => latest.current.saveActiveProject(),
+          confirm: () => customConfirm(`The open project has unsaved changes that will be lost.\n\nOpen ${filePath} anyway?`),
+        });
+        if (!replace) return;
+
         const res = await fetch(`${API_BASE_URL}/api/project/load`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -74,31 +92,48 @@ function AppContent() {
         }
         const { projectData } = await res.json();
 
-        loadProjectData(projectData, filePath);
+        // Close the current screen first, so nothing it remembers (such as its save path) reaches the new project
+        if (latest.current.path !== '/') {
+          latest.current.navigate('/');
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        latest.current.loadProjectData(projectData, filePath);
 
         const hasCad = Boolean(projectData.cadFilePath || (projectData.cadEntities && projectData.cadEntities.length > 0) || projectData.cadFileName);
-        navigate(hasCad ? '/dxf-import' : '/parcel-calculator');
-        toast.success(`✅ Opened: ${projectData.projectName || 'Untitled'}`);
+        latest.current.navigate(hasCad ? '/dxf-import' : '/parcel-calculator');
+        latest.current.toast.success(`✅ Opened: ${projectData.projectName || 'Untitled'}`);
 
         setTimeout(() => {
           const inp = document.querySelector('input[placeholder="Enter parcel number"]');
           if (inp) { inp.focus(); inp.select(); }
         }, 500);
       } catch (err) {
-        toast.error(`❌ Could not open project: ${err.message}`);
+        latest.current.toast.error(`❌ Could not open project: ${err.message}`);
       }
     };
 
-    if (window.electronAPI.onLoadProjectFile) {
-      window.electronAPI.onLoadProjectFile(handleLoadFile);
-    }
-
-    return () => {
-      if (window.electronAPI.removeLoadProjectFileListener) {
-        window.electronAPI.removeLoadProjectFileListener();
+    const openPendingFiles = async () => {
+      if (openingFile.current) return;
+      openingFile.current = true;
+      try {
+        if (!await waitForBackend(fetch, `${API_BASE_URL}/api/health`)) {
+          latest.current.toast.error('❌ Could not open project: the Parcel Tools engine did not start.');
+          return;
+        }
+        let filePath;
+        while ((filePath = await window.electronAPI.takePendingProjectFile())) {
+          await openFile(filePath);
+        }
+      } finally {
+        openingFile.current = false;
       }
     };
-  }, [navigate, toast, loadProjectData]);
+
+    window.electronAPI.onLoadProjectFile(openPendingFiles);
+    openPendingFiles();
+
+    return () => window.electronAPI.removeLoadProjectFileListener();
+  }, [user, loading]);
 
   return (
     <div className="flex flex-col h-full overflow-hidden w-full relative">

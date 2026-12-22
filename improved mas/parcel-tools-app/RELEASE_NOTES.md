@@ -13,9 +13,12 @@
 ## 🔜 Next release (not yet published)
 
 ### ✨ New
+- ✅ **New icon for saved project files** (.prcl), so they are easy to tell apart from the app.
 - ✅ **Error Adjustment:** a **Discard** button throws away results you do not want to keep, and each saved calculation now has a clear **Delete** button. New calculations never reuse the name of one that is still in the list.
 
 ### 🐛 Bug Fixes & Stability
+- 🔧 **Double-clicking a project file now opens it.** It could fail with "Failed to fetch" when the app was still starting. The file now waits until the app is ready and you are signed in.
+- 🔧 **Double-clicking a file while the app is open uses the open window** instead of starting a second copy. The open project is saved first.
 - 🔧 **Closing a project now closes its CAD drawing too.** Closing a project or starting a New project in the Area Calculator left the old CAD file open, and it reappeared in the next project.
 - 🔧 **A New project starts empty.** Its file used to be saved with the previous project's parcels, points and CAD drawing.
 - 🔧 **Admin Console: "Last seen" is now correct.** It showed the last sign-in, so anyone who stays signed in looked inactive for weeks. It now shows when the account's PC last opened the app, in the right time zone.
