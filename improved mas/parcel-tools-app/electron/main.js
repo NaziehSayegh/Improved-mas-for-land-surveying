@@ -5,6 +5,7 @@ import { spawn, execFile } from 'child_process';
 import http from 'http';
 import fs from 'fs';
 import { createRequire } from 'module';
+import { findProjectFile } from './projectFile.js';
 
 const require = createRequire(import.meta.url);
 const { autoUpdater } = require('electron-updater');
@@ -16,7 +17,10 @@ const __dirname = path.dirname(__filename);
 // DEBUG LOGGING SETUP
 // ----------------------------------------------------------------------------
 const logPath = path.join(app.getPath('home'), 'parcel_tools_frontend_debug.log');
-const logStream = fs.createWriteStream(logPath, { flags: 'w' });
+// Only one copy of the app may run: a second double-click hands its file to the open window.
+const isFirstInstance = app.requestSingleInstanceLock();
+// A second copy must not wipe the log of the one that is running.
+const logStream = fs.createWriteStream(logPath, { flags: isFirstInstance ? 'w' : 'a' });
 
 function log(msg) {
   const timestamp = new Date().toISOString();
@@ -401,33 +405,40 @@ function createWindow() {
   });
 }
 
-// Store file path to open on startup
+// The double-clicked file waits here until the window asks for it (engine started, user logged in).
 let fileToOpen = null;
 
-// Handle file open on Windows/Linux (when app is not running)
-if (process.platform === 'win32' && process.argv.length >= 2) {
-  // On Windows, the file path is passed as a command line argument
-  const filePath = process.argv.find(arg => arg.endsWith('.prcl'));
-  if (filePath) {
-    fileToOpen = filePath;
-    console.log('[Main] File to open on startup:', fileToOpen);
+function queueProjectFile(filePath) {
+  if (!filePath) return;
+  fileToOpen = filePath;
+  log(`[Main] Project file to open: ${filePath}`);
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('load-project-file');
   }
 }
 
-// Handle file open on macOS (when app is already running or not)
+ipcMain.handle('take-pending-project-file', () => {
+  const filePath = fileToOpen;
+  fileToOpen = null;
+  return filePath;
+});
+
+// Windows / Linux: the file is a command-line argument, of this copy or of a second one
+queueProjectFile(findProjectFile(process.argv, process.cwd()));
+
+app.on('second-instance', (event, argv, workingDirectory) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  }
+  queueProjectFile(findProjectFile(argv, workingDirectory));
+});
+
+// macOS
 app.on('open-file', (event, filePath) => {
   event.preventDefault();
-  console.log('[Main] open-file event:', filePath);
-
-  if (filePath.endsWith('.prcl')) {
-    fileToOpen = filePath;
-
-    // If window is already created, send the file path to it
-    if (mainWindow && mainWindow.webContents) {
-      console.log('[Main] Sending file to existing window');
-      mainWindow.webContents.send('load-project-file', filePath);
-    }
-  }
+  if (filePath.toLowerCase().endsWith('.prcl')) queueProjectFile(filePath);
 });
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -536,6 +547,11 @@ ipcMain.handle('check-for-updates', async () => {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 app.whenReady().then(() => {
+  if (!isFirstInstance) {
+    app.quit();
+    return;
+  }
+
   // Set file associations for .prcl files
   if (process.platform === 'win32') {
     app.setAsDefaultProtocolClient('prcl');
@@ -552,17 +568,6 @@ app.whenReady().then(() => {
         console.log('[Auto-Update] Check skipped:', err.message);
       });
     }, 5000);
-  }
-
-  // If there's a file to open, send it to the window after it's ready
-  if (fileToOpen && mainWindow) {
-    console.log('[Main] Sending initial file to window:', fileToOpen);
-    // Wait a bit for the window to fully load
-    setTimeout(() => {
-      if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send('load-project-file', fileToOpen);
-      }
-    }, 2000);
   }
 
   app.on('activate', () => {

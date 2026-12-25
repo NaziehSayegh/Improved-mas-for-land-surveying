@@ -136,7 +136,7 @@
         "name": "Parcel Project",
         "description": "Parcel Tools Project File",
         "role": "Editor",
-        "icon": "build/file-icon.ico"
+        "icon": "assets/file-icon.ico"
       }
     ]
   }

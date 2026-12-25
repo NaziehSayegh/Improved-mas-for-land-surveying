@@ -23,13 +23,12 @@ const electronAPI = {
   openExternal: (url) => {
     return ipcRenderer.invoke('open-external', url);
   },
-  // Listen for project file to load (when double-clicked)
+  // Double-clicked project files: take the waiting one, and be told when another arrives
+  takePendingProjectFile: () => {
+    return ipcRenderer.invoke('take-pending-project-file');
+  },
   onLoadProjectFile: (callback) => {
-    console.log('[Preload] Setting up onLoadProjectFile listener');
-    ipcRenderer.on('load-project-file', (event, filePath) => {
-      console.log('[Preload] Received load-project-file event:', filePath);
-      callback(filePath);
-    });
+    ipcRenderer.on('load-project-file', () => callback());
   },
   // Remove listener when component unmounts
   removeLoadProjectFileListener: () => {
