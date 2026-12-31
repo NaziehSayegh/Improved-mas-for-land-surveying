@@ -13,6 +13,7 @@ import {
   Shield
 } from 'lucide-react';
 import { API_LOOPBACK_URL } from '../config';
+import { manageFiles } from '../web/filePicker';
 
 // ── Menu Options ──────────────────────────────────────────────────────────────
 const MENU_OPTIONS = [
@@ -188,7 +189,10 @@ const MainMenu = () => {
         <div className="flex-1" />
 
         {/* Header actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {window.electronAPI?.isWeb && (
+            <button type="button" onClick={manageFiles} className="btn-secondary text-sm py-1.5 px-3">📁 My files</button>
+          )}
           {user && (user.isAdmin || user.email === 'nsayegh2003@yahoo.com') && (
             <button
               onClick={() => navigate('/admin')}
@@ -223,10 +227,10 @@ const MainMenu = () => {
       </header>
 
       {/* ── Main Content ────────────────────────────────────── */}
-      <div className="flex-1 min-h-0 grid grid-cols-12 gap-4 p-4 overflow-hidden">
+      <div className="flex-1 min-h-0 grid grid-cols-12 gap-4 p-4 overflow-hidden max-[1023px]:overflow-y-auto max-[1023px]:content-start">
 
         {/* ── LEFT: Menu cards (2×3 responsive grid) ─── */}
-        <div className="col-span-12 lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3 h-full overflow-y-auto scroll-area pr-1">
+        <div className="col-span-12 lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3 h-full overflow-y-auto scroll-area pr-1 max-[1023px]:h-auto max-[1023px]:overflow-visible">
           {MENU_OPTIONS.map((option, i) => (
             <MenuCard key={option.num} option={option} index={i} onClick={handleSelect} />
           ))}
@@ -235,7 +239,7 @@ const MainMenu = () => {
         </div>
 
         {/* ── RIGHT: Sidebar ──────────────────────────── */}
-        <div className="col-span-12 lg:col-span-4 flex flex-col gap-3 h-full overflow-y-auto no-scrollbar">
+        <div className="col-span-12 lg:col-span-4 flex flex-col gap-3 h-full overflow-y-auto no-scrollbar max-[1023px]:h-auto max-[1023px]:overflow-visible">
 
           {/* Quick Stats */}
           <motion.div

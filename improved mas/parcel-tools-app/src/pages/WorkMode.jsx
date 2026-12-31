@@ -85,12 +85,12 @@ const WorkMode = () => {
 
   return (
     <PageLayout title="Work Mode Settings" backPath="/" backLabel="Main Menu">
-      <div className="h-full flex gap-4 p-4 overflow-hidden">
+      <div className="h-full flex gap-4 p-4 overflow-hidden max-[599px]:flex-col max-[599px]:overflow-y-auto max-[599px]:p-2">
 
         {/* ── Left: Settings Panel ─────────────────────────── */}
-        <div className="flex-1 flex flex-col glass rounded-xl overflow-hidden min-w-0">
+        <div className="flex-1 flex flex-col glass rounded-xl overflow-hidden min-w-0 max-[599px]:flex-none">
           {/* Tab Bar */}
-          <div className="flex border-b border-dark-700/60 px-4 pt-3 gap-1 flex-shrink-0">
+          <div className="flex flex-wrap border-b border-dark-700/60 px-4 pt-3 gap-1 flex-shrink-0 max-[599px]:px-2">
             {TABS.map(tab => (
               <button
                 key={tab.id}
@@ -276,7 +276,7 @@ const WorkMode = () => {
         </div>
 
         {/* ── Right: Info Panel ────────────────────────────── */}
-        <div className="w-64 flex-shrink-0 flex flex-col gap-4 overflow-y-auto no-scrollbar">
+        <div className="w-64 flex-shrink-0 flex flex-col gap-4 overflow-y-auto no-scrollbar max-[599px]:w-full max-[599px]:overflow-visible">
           <div className="glass rounded-xl p-5 flex-1">
             <div className="sidebar-title">
               <Settings className="w-3.5 h-3.5" />

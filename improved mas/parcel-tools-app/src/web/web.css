@@ -9,4 +9,3 @@
 .web-primary { background: #238636; border-color: #238636; color: #fff; }
 .web-name { width: 100%; min-height: 44px; padding: 8px 12px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; color: #c9d1d9; font-size: 16px; }
 .web-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-.web-my-files { position: fixed; left: 12px; bottom: 12px; z-index: 50; }

@@ -18,7 +18,6 @@ import PageLoader from './components/PageLoader';
 import { API_BASE_URL } from './config';
 import { waitForBackend, canReplaceProject } from './utils/openProjectFile';
 import { customConfirm } from './utils/dialogs';
-import { manageFiles } from './web/filePicker';
 
 // The big screens load when first opened, so the app starts without waiting for all of them
 const ParcelCalculator = lazy(() => import('./pages/ParcelCalculator'));
@@ -140,9 +139,6 @@ function AppContent() {
   return (
     <div className="flex flex-col h-full overflow-hidden w-full relative">
       {isElectron && <TitleBar />}
-      {window.electronAPI?.isWeb && user && location.pathname === '/' && (
-        <button type="button" onClick={manageFiles} className="web-btn web-my-files">📁 My files</button>
-      )}
       <div className="flex-1 overflow-hidden relative w-full">
         <BackgroundEffects />
 

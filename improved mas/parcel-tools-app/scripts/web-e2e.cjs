@@ -3,6 +3,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { startServer } = require('./web-server.cjs');
+const { checkScreens, ALL } = require('./web-layout-check.cjs');
 
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/usr/lib/node_modules/playwright'); }
@@ -79,6 +80,7 @@ async function functionalFlow(browser, url) {
   const browser = await playwright.chromium.launch();
   try {
     await functionalFlow(browser, server.url);
+    assert.deepEqual(await checkScreens(browser, server.url, ALL), []);
     console.log('web e2e: passed');
   } finally {
     await browser.close();

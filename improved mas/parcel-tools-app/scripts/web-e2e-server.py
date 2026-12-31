@@ -14,5 +14,5 @@ backend._firebase_sign_in = lambda email, password: {'localId': 'e2e-owner'}
 backend.email_policy.check = lambda email: None
 backend.firebase_service._save_users_to_json({'e2e-owner': {
     'uid': 'e2e-owner', 'email': 'owner@parceltools.test', 'account_type': 'premium',
-    'is_active': True, 'created_at': '2025-01-01', 'license_key': 'E2E'}})
+    'is_admin': True, 'is_active': True, 'created_at': '2025-01-01', 'license_key': 'E2E'}})
 backend.app.run(host='127.0.0.1', port=int(sys.argv[1]), threaded=True)
