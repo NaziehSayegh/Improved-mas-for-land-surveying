@@ -769,7 +769,8 @@ const ParcelCalculator = () => {
     const padding = 60;
     const scaleX = (canvas.width - padding * 2) / Math.max(bounds.width, 1);
     const scaleY = (canvas.height - padding * 2) / Math.max(bounds.height, 1);
-    const scale = Math.min(scaleX, scaleY, 100);
+    // A canvas narrower than the padding would give a negative zoom, which never finishes drawing
+    const scale = Math.max(0.01, Math.min(scaleX, scaleY, 100));
     zoomRef.current = scale;
     panRef.current = {
       x: canvas.width / 2 - bounds.centerX * scale,
@@ -3271,7 +3272,7 @@ const ParcelCalculator = () => {
 
 
       {/* ── Main Toolbar ── */}
-      <header className="flex-shrink-0 bg-dark-800/90 border-b border-dark-700 px-6 py-3 flex items-center justify-between backdrop-blur-sm z-20">
+      <header className="pt-calc-bar web-scroll-x flex-shrink-0 bg-dark-800/90 border-b border-dark-700 px-6 py-3 flex items-center justify-between backdrop-blur-sm z-20">
         <div className="flex items-center gap-3">
           <BackButton onClick={handleBackToMainMenu} />
           <button onClick={handleCloseProject} className="btn-secondary py-1.5 px-3 text-xs flex items-center gap-1.5 bg-red-600/10 hover:bg-red-600/20 border-red-600/30 text-red-400">
@@ -3350,10 +3351,10 @@ const ParcelCalculator = () => {
       </header>
 
       {/* ── Main Workspace split layout ── */}
-      <main className="flex-grow min-h-0 flex relative">
+      <main className="pt-calc flex-grow min-h-0 flex relative">
         
         {/* Left column - Point Entry & Path Editor */}
-        <section className="w-[360px] flex-shrink-0 bg-dark-850 border-r border-dark-700 flex flex-col min-h-0 h-full">
+        <section className="pt-calc-side w-[360px] flex-shrink-0 bg-dark-850 border-r border-dark-700 flex flex-col min-h-0 h-full">
           {editingParcelId && (
             <div className="px-4 py-2 bg-warning/15 border-b border-warning/40 flex-shrink-0 flex items-center justify-between gap-2">
               <div className="min-w-0">
@@ -3707,9 +3708,9 @@ const ParcelCalculator = () => {
         </section>
 
         {/* Right column - Utility Tab Panels */}
-        <section className="flex-grow min-w-0 bg-dark-950 flex flex-col h-full">
+        <section className="pt-calc-main flex-grow min-w-0 bg-dark-950 flex flex-col h-full">
           {/* Tabs header */}
-          <div className="flex-shrink-0 bg-dark-900 border-b border-dark-700 px-4 flex items-center justify-between">
+          <div className="flex-shrink-0 bg-dark-900 border-b border-dark-700 px-4 flex items-center justify-between pt-tabs">
             <div className="flex">
               <button
                 onClick={() => setActiveTab('map')}
@@ -3890,7 +3891,7 @@ const ParcelCalculator = () => {
                 />
                 
                 {/* Mini instructions Overlay */}
-                <div className="absolute bottom-4 left-4 bg-dark-900/90 border border-dark-700 px-3 py-2 rounded-lg text-[10px] text-dark-300 backdrop-blur pointer-events-none select-none max-w-xs shadow-xl">
+                <div className="pt-map-guide absolute bottom-4 left-4 bg-dark-900/90 border border-dark-700 px-3 py-2 rounded-lg text-[10px] text-dark-300 backdrop-blur pointer-events-none select-none max-w-xs shadow-xl">
                   <p className="font-bold text-primary mb-1">🗺️ Map Guide:</p>
                   <ul className="space-y-0.5 list-disc pl-3 text-dark-400">
                     <li>Left click & drag to <strong>Pan</strong>.</li>

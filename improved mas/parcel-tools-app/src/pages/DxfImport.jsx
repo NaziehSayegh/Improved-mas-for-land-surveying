@@ -1199,7 +1199,7 @@ const DxfImport = () => {
         let minY = ys[trim], maxY = ys[ys.length - 1 - trim];
         const W = canvas.width, H = canvas.height, pad = 40;
         const wx = (maxX - minX) || 1, wy = (maxY - minY) || 1;
-        const scale = Math.min((W - pad * 2) / wx, (H - pad * 2) / wy, 1000);
+        const scale = Math.max(1e-5, Math.min((W - pad * 2) / wx, (H - pad * 2) / wy, 1000));
         zoomRef.current = scale;
         panRef.current = { x: W / 2 - ((minX + maxX) / 2) * scale, y: H / 2 + ((minY + maxY) / 2) * scale };
         setZoomDisplay(scale);
@@ -1229,7 +1229,7 @@ const DxfImport = () => {
         if (foundPoints >= 2 && minX !== Infinity) {
             const W = canvas.width, H = canvas.height, pad = 90;
             const wx = (maxX - minX) || 50, wy = (maxY - minY) || 50;
-            const scale = Math.min((W - pad * 2) / wx, (H - pad * 2) / wy, 1000);
+            const scale = Math.max(1e-5, Math.min((W - pad * 2) / wx, (H - pad * 2) / wy, 1000));
             zoomRef.current = scale;
             panRef.current = { x: W / 2 - ((minX + maxX) / 2) * scale, y: H / 2 + ((minY + maxY) / 2) * scale };
             setZoomDisplay(scale);
@@ -2288,7 +2288,7 @@ const DxfImport = () => {
             )}
 
             {/* Top Bar */}
-            <div className="flex-none p-2 border-b border-dark-700 bg-dark-800/50 backdrop-blur-md flex items-center gap-3">
+            <div className="pt-cad-bar flex-none p-2 border-b border-dark-700 bg-dark-800/50 backdrop-blur-md flex items-center gap-3">
                 <BackButton onClick={handleBackToMainMenu} compact />
                 <div className="h-8 w-px bg-dark-700" />
                 <h1 className="text-sm font-bold text-primary whitespace-nowrap">🏗️ CAD IMPORT</h1>
@@ -2391,7 +2391,7 @@ const DxfImport = () => {
                 
                 {/* Layer Management Panel */}
                 {showLayerPanel && (
-                    <div className="absolute top-4 left-4 bg-dark-900/95 backdrop-blur-md border border-dark-700 rounded-xl p-4 w-72 max-h-[70vh] flex flex-col gap-3 z-50 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200">
+                    <div className="pt-cad-panel absolute top-4 left-4 bg-dark-900/95 backdrop-blur-md border border-dark-700 rounded-xl p-4 w-72 max-h-[70vh] flex flex-col gap-3 z-50 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-left-4 duration-200">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Layers className="w-4 h-4 text-primary" />
@@ -2471,7 +2471,7 @@ const DxfImport = () => {
 
                 {/* ── Saved Parcels & All Versions History Panel ── */}
                 {showParcelsPanel && (
-                    <div className="absolute top-4 right-4 bg-dark-900/95 backdrop-blur-md border border-dark-700 rounded-xl p-4 w-96 max-h-[82vh] flex flex-col gap-3.5 z-50 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200">
+                    <div className="pt-cad-panel absolute top-4 right-4 bg-dark-900/95 backdrop-blur-md border border-dark-700 rounded-xl p-4 w-96 max-h-[82vh] flex flex-col gap-3.5 z-50 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-right-4 duration-200">
                         {/* Header & Tabs */}
                         <div className="flex items-center justify-between pb-2 border-b border-dark-700">
                             <div className="flex items-center gap-2">
@@ -2988,7 +2988,7 @@ const DxfImport = () => {
                                             </div>
                                         </div>
                                         <div className="border border-dark-700 rounded-xl overflow-hidden bg-dark-950/40">
-                                            <div className="max-h-[32vh] overflow-y-auto scroll-area">
+                                            <div className="pt-wide-table web-scroll-x max-h-[32vh] overflow-y-auto scroll-area">
                                                 <table className="w-full text-left border-collapse text-[11px]">
                                                     <thead>
                                                         <tr className="bg-dark-800/80 border-b border-dark-700 text-dark-400 uppercase tracking-wider font-bold font-sans">

@@ -21,3 +21,50 @@
   .page-topbar { padding-left: 10px; padding-right: 10px; }
   .status-bar { flex-wrap: wrap; row-gap: 2px; column-gap: 8px; padding-left: 8px; padding-right: 8px; }
 }
+
+/* ── The drawing screens ─────────────────────────────────────────── */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .pt-calc-side { width: 300px !important; } /* open Fold: leave the map room */
+}
+
+@media (max-width: 1023px) {
+  .pt-cad-bar { flex-wrap: wrap; row-gap: 6px; } /* too many tools for one line, also on the open Fold */
+}
+
+@media (max-width: 599px) {
+  /* Calculator: map and tabs on top, point entry below, one scrolling page. Nothing is removed from
+     the page, so folding the phone keeps the work in progress. */
+  .pt-calc { flex-direction: column; overflow-y: auto; }
+  .pt-calc-main { order: -1; flex: none !important; height: 62dvh; min-height: 360px; width: 100%; }
+  .pt-calc-side { flex: none !important; width: 100% !important; height: auto !important; border-right: 0 !important; }
+  .pt-calc-side .overflow-y-auto { overflow: visible; }
+  .pt-map-guide { display: none; } /* mouse instructions, and it covers the map */
+
+  /* CAD import */
+  .pt-cad-panel { left: 8px !important; right: 8px !important; top: 8px !important; width: auto !important; max-height: calc(100% - 16px) !important; }
+}
+
+/* Calculator toolbar: two groups of tools that must be allowed to wrap */
+@media (max-width: 1023px) {
+  .pt-calc-bar { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px !important; }
+  .pt-calc-bar > div { flex-wrap: wrap; }
+}
+
+/* On a narrow phone a wrapped toolbar would eat a third of the screen: one line that swipes instead */
+@media (max-width: 599px) {
+  .pt-calc-bar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start !important; gap: 8px; }
+  .pt-calc-bar > div { flex-wrap: nowrap; flex: none; }
+  .pt-calc-bar button, .pt-calc-bar label, .pt-calc-bar div { white-space: nowrap; }
+}
+
+/* Open Fold and narrower: the tabs and the map tools cannot share one line */
+@media (max-width: 1023px) {
+  .pt-calc-main { min-width: 0; }
+  .pt-tabs { flex-wrap: wrap; justify-content: flex-start !important; row-gap: 4px; }
+  .pt-tabs > div { max-width: 100%; }
+  .pt-tabs > div:first-child { overflow-x: auto; }
+  .pt-tabs button { white-space: nowrap; }
+}
+
+/* Wide tables swipe sideways; without this their right-hand columns cannot be reached */
+.pt-wide-table { overflow-x: auto !important; }

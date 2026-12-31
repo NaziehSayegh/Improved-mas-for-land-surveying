@@ -2,6 +2,7 @@
 //   node scripts/web-layout-check.cjs [screen ...]
 const { startServer } = require('./web-server.cjs');
 const { WIDTHS, layoutProblems } = require('./web-layout.cjs');
+const { checkDrawingScreens } = require('./web-drawing-screens.cjs');
 
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/usr/lib/node_modules/playwright'); }
@@ -34,12 +35,13 @@ async function checkScreens(browser, url, names, widths = WIDTHS) {
       await page.goto(`${url}/#/${name}`);
       await look(name);
     }
+    if (names.includes('drawings')) found.push(...await checkDrawingScreens(page, url, width));
     await context.close();
   }
   return found;
 }
 
-module.exports = { checkScreens, ALL: [...SIGNED_OUT, ...SIGNED_IN] };
+module.exports = { checkScreens, ALL: [...SIGNED_OUT, ...SIGNED_IN, 'drawings'] };
 
 if (require.main === module) {
   (async () => {

@@ -157,7 +157,7 @@ const Plotting = () => {
     const padding = 60;
     const scaleX = (canvas.width - padding * 2) / Math.max(bounds.width, 1);
     const scaleY = (canvas.height - padding * 2) / Math.max(bounds.height, 1);
-    const scale = Math.min(scaleX, scaleY, 100);
+    const scale = Math.max(0.01, Math.min(scaleX, scaleY, 100));
     zoomRef.current = scale;
     panRef.current = { x: canvas.width / 2 - bounds.centerX * scale, y: canvas.height / 2 + bounds.centerY * scale };
     setZoomDisplay(scale);
