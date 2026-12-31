@@ -3,6 +3,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { startServer } = require('./web-server.cjs');
+const { calculatorTouch } = require('./web-touch.cjs');
 const { checkScreens, ALL } = require('./web-layout-check.cjs');
 
 let playwright;
@@ -75,11 +76,24 @@ async function functionalFlow(browser, url) {
   await context.close();
 }
 
+async function touchFlow(browser, url) {
+  const context = await browser.newContext({ viewport: { width: 1000, height: 800 }, hasTouch: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await signIn(page, url);
+  await page.goto(`${url}/#/parcel-calculator`);
+  await calculatorTouch(page, POINTS);
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
 (async () => {
   const server = await startServer();
   const browser = await playwright.chromium.launch();
   try {
     await functionalFlow(browser, server.url);
+    await touchFlow(browser, server.url);
     assert.deepEqual(await checkScreens(browser, server.url, ALL), []);
     console.log('web e2e: passed');
   } finally {

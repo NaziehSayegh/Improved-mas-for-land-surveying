@@ -1,3 +1,4 @@
+import { attachTouch, hitRadius } from '../utils/touchAsMouse';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ZoomIn, ZoomOut, RotateCcw, MousePointer } from 'lucide-react';
@@ -311,11 +312,12 @@ const Plotting = () => {
       const rect = canvas.getBoundingClientRect(), cx = e.clientX - rect.left, cy = e.clientY - rect.top;
       const bounds = getBounds(); if (!bounds) return;
       let closest = null, minD = Infinity;
-      bounds.points.forEach(p => { const s = worldToScreen(p.x, p.y); const d = Math.hypot(s.x - cx, s.y - cy); if (d < 15 && d < minD) { minD = d; closest = p.id; } });
+      bounds.points.forEach(p => { const s = worldToScreen(p.x, p.y); const d = Math.hypot(s.x - cx, s.y - cy); if (d < hitRadius(e) && d < minD) { minD = d; closest = p.id; } });
       setSelectedPoint(closest); selectedPointRef.current = closest; drawCanvas();
     };
     resize();
     window.addEventListener('resize', resize);
+    const detachTouch = attachTouch(canvas);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('mousedown', onDown);
     canvas.addEventListener('mousemove', onMove);
@@ -324,6 +326,7 @@ const Plotting = () => {
     canvas.addEventListener('click', onClick);
     return () => {
       window.removeEventListener('resize', resize);
+      detachTouch();
       canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('mousedown', onDown);
       canvas.removeEventListener('mousemove', onMove);
@@ -446,7 +449,7 @@ const Plotting = () => {
         >
           <canvas
             ref={canvasRef}
-            className="cursor-crosshair w-full h-full block"
+            className="cursor-crosshair w-full h-full block touch-none"
           />
         </div>
       </div>

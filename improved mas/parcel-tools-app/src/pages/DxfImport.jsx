@@ -14,6 +14,7 @@ import { drawHatch } from '../utils/hatchRender';
 import { withExactMetrics } from '../utils/entityMetrics';
 import { NUMBER_LAYERS_STORAGE_KEY, resolveNumberLayers, filterCornerLabels, pickParcelNumberText } from '../utils/numberLayers';
 import { API_BASE_URL } from '../config';
+import { attachTouch } from '../utils/touchAsMouse';
 
 // ─── Colour palette for layers fallback ──────────────────────────────────────
 const LAYER_COLORS = [
@@ -293,7 +294,8 @@ function ModalBoundaryPreview({ detectedPoints, loadedPoints, curves, parcelNumb
             zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, mx, my);
         };
         el.addEventListener('wheel', onWheel, { passive: false });
-        return () => el.removeEventListener('wheel', onWheel);
+        const detachTouch = attachTouch(el, { pinchOnly: true });
+        return () => { detachTouch(); el.removeEventListener('wheel', onWheel); };
     }, [zoomAt]);
 
     // Derive points coordinates
@@ -573,7 +575,7 @@ function ModalBoundaryPreview({ detectedPoints, loadedPoints, curves, parcelNumb
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not supported */ }
     };
     const handlePointerMove = (e) => {
-        if (!isDraggingRef.current) return;
+        if (!isDraggingRef.current || e.currentTarget.dataset.pinching) return;
         setPan({
             x: e.clientX - dragStartRef.current.x,
             y: e.clientY - dragStartRef.current.y
@@ -1418,7 +1420,7 @@ const DxfImport = () => {
             const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
             const clickWorld = s2w(cx, cy);
             
-            const THRESH = 10;
+            const THRESH = e.fromTouch ? 22 : 10;
             let best = null, bestDist = Infinity;
             
             entitiesRef.current.forEach((ent, i) => {
@@ -1458,12 +1460,14 @@ const DxfImport = () => {
         resize();
         window.addEventListener('resize', resize);
         canvas.addEventListener('wheel', onWheel, { passive: false });
+        const detachTouch = attachTouch(canvas);
         canvas.addEventListener('mousedown', onMouseDown);
         window.addEventListener('mousemove', onMouseMove);
         window.addEventListener('mouseup', onMouseUp);
         canvas.addEventListener('click', onClick);
         return () => {
             window.removeEventListener('resize', resize);
+            detachTouch();
             canvas.removeEventListener('wheel', onWheel);
             canvas.removeEventListener('mousedown', onMouseDown);
             window.removeEventListener('mousemove', onMouseMove);
@@ -2383,7 +2387,7 @@ const DxfImport = () => {
 
             {/* Viewport Area */}
             <div className="flex-1 relative bg-black overflow-hidden" ref={containerRef}>
-                <canvas ref={canvasRef} />
+                <canvas ref={canvasRef} className="touch-none" />
                 
                 {/* Layer Management Panel */}
                 {showLayerPanel && (

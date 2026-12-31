@@ -10,6 +10,7 @@ import { safeHtml, escapeHtml } from '../utils/safeHtml';
 import { parcelKey, formatArea, latestVersions, nearestEdgeIndex, pruneCurves, nextCalculationNumber } from '../utils/parcelHelpers';
 import { UniqueParcelsList, AllParcelsList } from '../components/ParcelLists';
 import { API_BASE_URL } from '../config';
+import { attachTouch, hitRadius } from '../utils/touchAsMouse';
 import { attachServerPath } from '../web/files';
 import { phoneAccept } from '../web/phoneAccept';
 
@@ -1839,10 +1840,10 @@ const ParcelCalculator = () => {
     const baseCursor = () => (selectEditParcelModeRef.current && !editingParcelIdRef.current) ? 'pointer' : 'crosshair';
 
     // Loaded point nearest to a canvas position (within 15px), or null
-    const pointAt = (cx, cy) => {
+    const pointAt = (cx, cy, radius = 15) => {
       const points = loadedPointsRef.current || {};
       let closest = null;
-      let minD = 15;
+      let minD = radius;
       Object.keys(points).forEach(id => {
         const s = worldToScreen(points[id].x, points[id].y);
         const d = Math.hypot(s.x - cx, s.y - cy);
@@ -1917,7 +1918,7 @@ const ParcelCalculator = () => {
 
       // EDITING A SAVED PARCEL: clicks add / select / replace its corners
       if (editingParcelIdRef.current) {
-        editActionsRef.current.handleEditMapClick(pointAt(cx, cy));
+        editActionsRef.current.handleEditMapClick(pointAt(cx, cy, hitRadius(e)));
         return;
       }
       
@@ -1941,7 +1942,7 @@ const ParcelCalculator = () => {
       bounds.points.forEach(p => {
         const s = worldToScreen(p.x, p.y);
         const d = Math.hypot(s.x - cx, s.y - cy);
-        if (d < 15 && d < minD) {
+        if (d < hitRadius(e) && d < minD) {
           minD = d;
           closest = p.id;
         }
@@ -1967,6 +1968,7 @@ const ParcelCalculator = () => {
     };
     
     resize();
+    const detachTouch = attachTouch(canvas);
     window.addEventListener('resize', resize);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('mousedown', onDown);
@@ -1976,6 +1978,7 @@ const ParcelCalculator = () => {
     canvas.addEventListener('click', onClick);
     
     return () => {
+      detachTouch();
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('mousedown', onDown);
