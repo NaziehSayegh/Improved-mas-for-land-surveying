@@ -3,7 +3,7 @@ Flask Backend API for Parcel Tools Desktop App
 Provides endpoints for area calculations, point management, and data operations
 """
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import json
 import os
@@ -65,6 +65,9 @@ def safe_print(*args, **kwargs):
 builtins.print = safe_print
 print = safe_print  # noqa: A001
 
+import web_mode
+web_mode.configure()
+
 app = Flask(__name__)
 
 # Only the app's own renderer may call the API: packaged Electron loads from file:// (Origin "null"),
@@ -93,11 +96,16 @@ _ALLOWED_HOSTS = {'127.0.0.1', 'localhost'}
 def _guard_api_requests():
     """Block DNS-rebinding (foreign Host header) and unauthenticated access to the API."""
     host = (request.host or '').rsplit(':', 1)[0].strip('[]').lower()
-    if host not in _ALLOWED_HOSTS:
+    web = web_mode.enabled()
+    if host not in _ALLOWED_HOSTS and not (web and host == web_mode.public_host()):
         return jsonify({'error': 'Invalid host'}), 421
     if request.method == 'OPTIONS' or not request.path.startswith('/api/'):
         return None
     path = request.path.rstrip('/')
+    if web:
+        refused = _guard_web_request(path)
+        if refused:
+            return refused
     if path not in _ALWAYS_ALLOWED:
         st = version_policy.status()
         if st['updateRequired']:
@@ -115,6 +123,50 @@ def _guard_api_requests():
     if _account_deleted(uid):
         return jsonify({'error': 'This account no longer exists.', 'code': 'ACCOUNT_DELETED'}), 401
     return None
+
+
+def _visitor_address():
+    # The host's HTTPS proxy appends the real client address last
+    forwarded = request.headers.get('X-Forwarded-For', '')
+    return forwarded.split(',')[-1].strip() or request.remote_addr or 'unknown'
+
+
+def _guard_web_request(path):
+    """Extra rules when the app is reachable from the internet: one owner, no sign-up, no debug pages."""
+    if path.startswith('/api/debug'):
+        return jsonify({'error': 'Not found'}), 404
+    if path == '/api/auth/signup':
+        return jsonify({'error': 'Sign-up is turned off on this site.', 'code': 'WEB_SIGNUP_OFF'}), 403
+    if path not in ('/api/auth/login', '/api/auth/resend-verification', '/api/auth/forgot-password'):
+        return None
+    data = request.get_json(silent=True)
+    email = data.get('email') if isinstance(data, dict) else None
+    if not isinstance(email, str) or not web_mode.is_owner(email):
+        if path == '/api/auth/forgot-password':  # same answer as for the owner, but nothing is sent
+            return jsonify({'success': True,
+                            'message': 'If an account exists for that email, a password reset link has been sent.'})
+        return jsonify({'error': 'This site is private.', 'code': 'NOT_OWNER'}), 403
+    if path != '/api/auth/forgot-password' and web_mode.login_blocked(_visitor_address()):
+        return jsonify({'error': 'Too many failed attempts. Try again in 15 minutes.', 'code': 'TOO_MANY_ATTEMPTS'}), 429
+    return None
+
+
+@app.after_request
+def _count_failed_sign_ins(response):
+    if (web_mode.enabled() and response.status_code in (400, 401)
+            and request.path.rstrip('/') in ('/api/auth/login', '/api/auth/resend-verification')):
+        web_mode.record_login_failure(_visitor_address())
+    return response
+
+
+@app.route('/', defaults={'page': 'index.html'})
+@app.route('/<path:page>')
+def web_app(page):
+    """In web mode this server also hands out the built screens."""
+    if not web_mode.enabled() or page.startswith('api/'):
+        return jsonify({'error': 'Not found'}), 404
+    dist = os.environ.get('PARCEL_TOOLS_DIST') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dist')
+    return send_from_directory(dist, page)
 
 
 _ACCOUNT_CHECK_TTL = 60  # seconds; keeps the Firestore lookups to about one per minute per user

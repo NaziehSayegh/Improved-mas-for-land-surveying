@@ -5,6 +5,7 @@ Handles license validation, trial mode, and activation
 
 import json as json_lib
 from atomic_io import atomic_write_text
+import web_mode
 import os
 import hashlib
 import hmac
@@ -271,6 +272,8 @@ class LicenseManager:
     
     def get_machine_id(self):
         """Get unique machine identifier"""
+        if web_mode.enabled():
+            return self._server_id()
         try:
             if sys.platform == 'win32':
                 try:
@@ -293,6 +296,20 @@ class LicenseManager:
         except Exception:
             import uuid
             return str(uuid.getnode())
+
+    def _server_id(self):
+        """A server's hardware id changes whenever it is redeployed, so keep our own on the persistent disk."""
+        path = os.path.join(self.data_dir, 'server_id')
+        try:
+            with open(path, encoding='ascii') as f:
+                saved = f.read().strip()
+            if saved:
+                return saved
+        except FileNotFoundError:
+            pass
+        value = os.urandom(16).hex()
+        atomic_write_text(path, value, encoding='ascii')
+        return value
 
     def get_machine_id_hash(self):
         """Return SHA-256 hash of the machine ID (safe to store in DB)"""
