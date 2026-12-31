@@ -3800,6 +3800,24 @@ def _convert_dwg_to_dxf(dwg_path: str) -> str:
     dxf_out = os.path.join(out_dir, "input.dxf" if use_temp_paths else os.path.splitext(os.path.basename(dwg_path))[0] + ".dxf")
     active_dwg_path = temp_dwg_path if use_temp_paths else dwg_path
 
+    # ── A converter chosen by the server owner (web server: ODA File Converter on Linux) ──
+    configured = os.environ.get('PARCEL_TOOLS_DWG_CONVERTER', '').strip()
+    if configured:
+        in_dir = temp_in_dir if use_temp_paths else os.path.dirname(dwg_path)
+        fname = "input.dwg" if use_temp_paths else os.path.basename(dwg_path)
+        try:
+            subprocess.run(
+                [configured, in_dir, out_dir, "ACAD2018", "DXF", "0", "1", fname],
+                check=True, capture_output=True, timeout=120
+            )
+        except subprocess.CalledProcessError as e:
+            raise RuntimeError(f"The DWG converter ({configured}) failed: {e.stderr.decode(errors='replace').strip()}")
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise RuntimeError(f"The DWG converter ({configured}) could not run: {e}")
+        if not os.path.isfile(dxf_out):
+            raise RuntimeError(f"The DWG converter ({configured}) produced no DXF file")
+        return dxf_out
+
     # ── Method 1: AutoCAD Core Console (completely silent command-line converter) ──
     if sys.platform == "win32":
         try:
