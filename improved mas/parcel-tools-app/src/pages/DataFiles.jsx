@@ -30,6 +30,8 @@ const parseCoordinate = (text) => {
 };
 import BackButton from '../components/BackButton';
 import { API_BASE_URL } from '../config';
+import { attachServerPath } from '../web/files';
+import { phoneAccept } from '../web/phoneAccept';
 
 const DataFiles = () => {
   const navigate = useNavigate();
@@ -257,10 +259,11 @@ const DataFiles = () => {
   }, [activeTab]);
 
   // Open and load the project file chosen in the "Open Project File" picker
-  const handleOpenProject = (event) => {
+  const handleOpenProject = async (event) => {
     const file = event.target.files[0];
     event.target.value = ''; // allow picking the same file again
     if (!file) return;
+    await attachServerPath(file);
 
     const reader = new FileReader();
     reader.onload = async (e) => {
@@ -388,6 +391,7 @@ const DataFiles = () => {
     const file = event.target.files[0];
     if (!file) return;
 
+    await attachServerPath(file);
     const filePath = file.path || file.name;
 
     const reader = new FileReader();
@@ -808,8 +812,8 @@ const DataFiles = () => {
               {id === 'projects' && savedProjects.length > 0 && <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-dark-700 text-dark-300 font-bold">{savedProjects.length}</span>}
             </button>
           ))}
-          <input type="file" accept=".pnt,.txt,.csv" onChange={handleOpenPointsFile} style={{ display: 'none' }} id="open-points" />
-          <input type="file" accept=".prcl" onChange={handleOpenProject} style={{ display: 'none' }} id="open-project" />
+          <input type="file" accept={phoneAccept('.pnt,.txt,.csv')} onChange={handleOpenPointsFile} style={{ display: 'none' }} id="open-points" />
+          <input type="file" accept={phoneAccept('.prcl')} onChange={handleOpenProject} style={{ display: 'none' }} id="open-project" />
         </div>
 
         {/* ═════════ POINTS TAB ═════════ */}

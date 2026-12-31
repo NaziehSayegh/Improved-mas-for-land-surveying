@@ -10,6 +10,8 @@ import { safeHtml, escapeHtml } from '../utils/safeHtml';
 import { parcelKey, formatArea, latestVersions, nearestEdgeIndex, pruneCurves, nextCalculationNumber } from '../utils/parcelHelpers';
 import { UniqueParcelsList, AllParcelsList } from '../components/ParcelLists';
 import { API_BASE_URL } from '../config';
+import { attachServerPath } from '../web/files';
+import { phoneAccept } from '../web/phoneAccept';
 
 // Last area warning shown, so the same warning isn't repeated on every recalculation
 let lastAreaWarning = '';
@@ -879,6 +881,7 @@ const ParcelCalculator = () => {
 
     // Reset the input so the same file can be loaded again
     event.target.value = '';
+    await attachServerPath(file);
 
     const reader = new FileReader();
     reader.onload = async (e) => {
@@ -2323,7 +2326,8 @@ const ParcelCalculator = () => {
     const file = event.target.files[0];
     if (!file) return;
 
-    // Get the file path if available (Electron provides this)
+    await attachServerPath(file);
+    // Get the file path if available (Electron provides this; on the website the upload does)
     const filePath = file.path || null;
 
     const reader = new FileReader();
@@ -3303,7 +3307,7 @@ const ParcelCalculator = () => {
             <Plus className="w-3.5 h-3.5" /> New
           </button>
 
-          <input type="file" accept=".prcl,.parproj,.json" onChange={handleLoadProject} style={{ display: 'none' }} id="load-project" />
+          <input type="file" accept={phoneAccept('.prcl,.parproj,.json')} onChange={handleLoadProject} style={{ display: 'none' }} id="load-project" />
           <label htmlFor="load-project" className="btn-secondary py-1.5 px-3 text-xs cursor-pointer flex items-center gap-1.5 mb-0 font-medium">
             <Upload className="w-3.5 h-3.5" /> Open
           </label>
@@ -3316,7 +3320,7 @@ const ParcelCalculator = () => {
             Save As...
           </button>
 
-          <input type="file" accept=".pnt,.txt,.csv" onChange={handleLoadFile} style={{ display: 'none' }} id="load-points" />
+          <input type="file" accept={phoneAccept('.pnt,.txt,.csv')} onChange={handleLoadFile} style={{ display: 'none' }} id="load-points" />
           <label htmlFor="load-points" className="btn-secondary py-1.5 px-3 text-xs cursor-pointer flex items-center gap-1.5 mb-0 font-medium bg-dark-700/60" title="Load or replace the .pnt coordinates file for this project">
             <Upload className="w-3.5 h-3.5" /> {pointsFileName ? 'Replace Points File' : 'Load Points'}
           </label>

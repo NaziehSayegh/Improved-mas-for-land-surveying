@@ -1,7 +1,7 @@
 import { API_BASE_URL, API_LOOPBACK_URL } from '../config';
 // Attaches the session token to every request that targets the local Parcel Tools backend,
 // so individual pages don't each have to remember to send it.
-const BACKEND_PREFIXES = [`${API_BASE_URL}/`, `${API_LOOPBACK_URL}/`];
+const BACKEND_PREFIXES = [`${API_BASE_URL}/api/`, `${API_LOOPBACK_URL}/api/`];
 
 const getToken = () => {
   try {

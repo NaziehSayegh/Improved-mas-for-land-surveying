@@ -9,6 +9,7 @@ export default defineConfig({
   plugins: [react()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __WEB__: JSON.stringify(process.env.VITE_WEB === '1'),
   },
   base: './',
   server: {

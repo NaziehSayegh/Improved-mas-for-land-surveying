@@ -18,6 +18,7 @@ import PageLoader from './components/PageLoader';
 import { API_BASE_URL } from './config';
 import { waitForBackend, canReplaceProject } from './utils/openProjectFile';
 import { customConfirm } from './utils/dialogs';
+import { manageFiles } from './web/filePicker';
 
 // The big screens load when first opened, so the app starts without waiting for all of them
 const ParcelCalculator = lazy(() => import('./pages/ParcelCalculator'));
@@ -41,7 +42,8 @@ function AppContent() {
     saveActiveProject
   } = useProject();
 
-  const isElectron = typeof window !== 'undefined' && !!window.electronAPI;
+  // The website has a stand-in electronAPI, but no window frame or desktop updater
+  const isElectron = typeof window !== 'undefined' && !!window.electronAPI && !window.electronAPI.isWeb;
 
   // Append is-electron class to body when in Electron mode
   useEffect(() => {
@@ -138,6 +140,9 @@ function AppContent() {
   return (
     <div className="flex flex-col h-full overflow-hidden w-full relative">
       {isElectron && <TitleBar />}
+      {window.electronAPI?.isWeb && user && location.pathname === '/' && (
+        <button type="button" onClick={manageFiles} className="web-btn web-my-files">📁 My files</button>
+      )}
       <div className="flex-1 overflow-hidden relative w-full">
         <BackgroundEffects />
 
