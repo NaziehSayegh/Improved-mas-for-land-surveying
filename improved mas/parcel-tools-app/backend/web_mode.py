@@ -33,6 +33,36 @@ def is_owner(email: str) -> bool:
     return bool(owner) and email.strip().lower() == owner
 
 
+def confine(path: str) -> str:
+    """The real location of a path, which must be inside the workspace. Relative paths start there."""
+    root = os.path.realpath(workspace())
+    if '\x00' in path or '\\' in path:
+        raise PermissionError(path)
+    full = os.path.realpath(os.path.join(root, path))
+    if full != root and not full.startswith(root + os.sep):
+        raise PermissionError(path)
+    return full
+
+
+def allowed(path: str) -> bool:
+    """For paths found inside files: always fine on the desktop, workspace only on the web."""
+    if not enabled():
+        return True
+    try:
+        confine(path)
+        return True
+    except PermissionError:
+        return False
+
+
+def find_in_workspace(name: str):
+    """Newest file with this name anywhere in the workspace, or None."""
+    matches = [os.path.join(folder, name)
+               for folder, _, files in os.walk(os.path.realpath(workspace()))
+               if name in files and not os.path.islink(os.path.join(folder, name))]
+    return max(matches, key=os.path.getmtime) if matches else None
+
+
 def configure() -> None:
     """Call once at start-up, before any data path is worked out."""
     if not enabled():

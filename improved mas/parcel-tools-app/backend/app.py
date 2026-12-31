@@ -6,6 +6,7 @@ Provides endpoints for area calculations, point management, and data operations
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import json
+import ntpath
 import os
 import math
 from datetime import datetime
@@ -69,6 +70,8 @@ import web_mode
 web_mode.configure()
 
 app = Flask(__name__)
+import web_files
+app.register_blueprint(web_files.blueprint)
 
 # Only the app's own renderer may call the API: packaged Electron loads from file:// (Origin "null"),
 # dev mode from the Vite server. Extra origins (e.g. for testing) via PARCEL_TOOLS_EXTRA_ORIGINS.
@@ -122,7 +125,16 @@ def _guard_api_requests():
         return jsonify({'error': str(e), 'code': 'INVALID_TOKEN'}), 401
     if _account_deleted(uid):
         return jsonify({'error': 'This account no longer exists.', 'code': 'ACCOUNT_DELETED'}), 401
+    if web:
+        web_files.confine_request_paths()  # only signed-in requests reach this line
     return None
+
+
+@app.errorhandler(PermissionError)
+def _outside_workspace(error):
+    if not web_mode.enabled():
+        return jsonify({'error': str(error)}), 500
+    return jsonify({'error': 'That file is outside your Parcel Tools folder.', 'code': 'OUTSIDE_WORKSPACE'}), 403
 
 
 def _visitor_address():
@@ -318,6 +330,8 @@ def _safe_archive_name(name):
     parts = [p for p in name.split('/') if p not in ('', '.', '..')]
     return '/'.join(parts) or 'file'
 
+
+web_files.is_blocked_write_path = _is_blocked_write_path
 
 _recent_files_lock = threading.RLock()
 
@@ -1920,8 +1934,8 @@ def load_project_file():
                 except Exception as e:
                     project_data = None
         
-        # 2. Try loading from DATA_DIR if filename was given
-        if not project_data and file_name:
+        # 2. Try loading from DATA_DIR if filename was given (the website keeps projects in the workspace only)
+        if not project_data and file_name and not web_mode.enabled():
             cand_path = os.path.join(DATA_DIR, file_name)
             if os.path.exists(cand_path):
                 loaded_file_path = cand_path
@@ -2066,9 +2080,11 @@ def load_project_file():
         # Smart Points File Resolution (Handles files transferred from other computers)
         points_file_path = project_data.get('pointsFilePath') or project_data.get('points_file')
         points_file_name = project_data.get('pointsFileName') or (os.path.basename(points_file_path) if points_file_path else '')
+        if web_mode.enabled():
+            points_file_name = ntpath.basename(str(points_file_name))
         
         candidates = []
-        if points_file_path and os.path.exists(points_file_path):
+        if points_file_path and os.path.exists(points_file_path) and web_mode.allowed(points_file_path):
             candidates.append(points_file_path)
             
         # Check in the same directory as the project file
@@ -2086,6 +2102,19 @@ def load_project_file():
                 if os.path.exists(cand) and cand not in candidates:
                     candidates.append(cand)
                     
+        if web_mode.enabled():
+            # A project made on the PC names files that are now uploaded somewhere in the workspace
+            if not candidates and points_file_name:
+                found = web_mode.find_in_workspace(points_file_name)
+                if found:
+                    candidates.append(found)
+            candidates = [c for c in candidates if web_mode.allowed(c)]
+            if candidates:
+                project_data['pointsFilePath'] = candidates[0]
+            cad_path = project_data.get('cadFilePath')
+            if cad_path:
+                project_data['cadFilePath'] = (web_mode.find_in_workspace(ntpath.basename(str(cad_path)))
+                                               or ('' if not web_mode.allowed(str(cad_path)) else cad_path))
         actual_points_file = candidates[0] if candidates else None
         if actual_points_file:
             print(f'[Load Project] Found associated points file: {actual_points_file}')
