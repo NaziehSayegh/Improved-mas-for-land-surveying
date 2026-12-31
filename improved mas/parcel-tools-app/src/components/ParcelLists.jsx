@@ -11,14 +11,16 @@ const ParcelCard = ({ parcel, badge, highlighted = false, showCorners = false, o
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-start gap-3 flex-1">
           {onToggleSelect && (
-            <input
-              type="checkbox"
-              checked={selected}
-              onChange={() => onToggleSelect(parcel.id)}
-              onClick={(e) => e.stopPropagation()}
-              className="w-5 h-5 mt-1 rounded border-dark-600 text-primary focus:ring-primary bg-dark-800 cursor-pointer accent-primary flex-shrink-0"
-              title="Select item for multi-parcel export"
-            />
+            <label className="pt-check flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+              <input
+                type="checkbox"
+                checked={selected}
+                onChange={() => onToggleSelect(parcel.id)}
+                onClick={(e) => e.stopPropagation()}
+                className="w-5 h-5 mt-1 rounded border-dark-600 text-primary focus:ring-primary bg-dark-800 cursor-pointer accent-primary flex-shrink-0"
+                title="Select item for multi-parcel export"
+              />
+            </label>
           )}
           <div className="flex-1">
             <h3 className="text-lg font-bold text-primary mb-2">

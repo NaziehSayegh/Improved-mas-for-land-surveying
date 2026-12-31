@@ -11,6 +11,7 @@
   button, select, textarea,
   input:not([type=checkbox]):not([type=radio]):not([type=range]) { min-height: 40px; }
   label:has(> input[type=checkbox]) { min-height: 40px; }
+  .pt-check { min-width: 32px; display: flex; align-items: flex-start; padding-top: 2px; }
   input, select, textarea { font-size: 16px !important; } /* smaller text makes iPhones zoom in on focus */
 
   /* Keyboard hints mean nothing without a keyboard */
@@ -61,7 +62,8 @@
 @media (max-width: 1023px) {
   .pt-calc-main { min-width: 0; }
   .pt-tabs { flex-wrap: wrap; justify-content: flex-start !important; row-gap: 4px; }
-  .pt-tabs > div { max-width: 100%; }
+  .pt-tabs > div { max-width: 100%; min-width: 0; }
+  .pt-tabs > div:last-child, .pt-tabs > div:last-child > div { flex-wrap: wrap; row-gap: 4px; } /* map tools */
   .pt-tabs > div:first-child { overflow-x: auto; }
   .pt-tabs button { white-space: nowrap; }
 }

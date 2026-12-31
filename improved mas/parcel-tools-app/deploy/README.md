@@ -53,11 +53,20 @@ Until then, save drawings as DXF on the PC before the trip.
 A 1 GB disk is plenty to start. Render is the simplest of the three to set up.
 
 ## What has been checked
-Checked automatically in a browser at widths 320 to 900 px: sign-in screen, main menu, settings, data files,
-assistant, licence and admin screens fit; loading points, computing an area, saving, reopening, PDF export;
-finger tap, drag and pinch on the calculator map; opening a DXF, selecting and reviewing a parcel; folding
-width changes keep the work in progress.
+Checked automatically in a browser at widths 320 to 900 px (folding width changes keep the work in progress):
 
-**Not checked yet:** sign-in against the real Firebase, admin actions, password reset, curves, parcel edit
-mode with undo/redo, saved versions, error calculations, archive export, the assistant's answers, DWG, and
-a real phone (including the Z Fold).
+| Feature | Result at 360 and 750 px |
+|---|---|
+| Sign-in screen, main menu, My files, licence | works |
+| Load points, compute area, save parcel and project, reopen | works |
+| Saved parcels list, versions list, edit a parcel with undo and redo | works |
+| Curves, error calculations | works |
+| PDF export (one parcel, all parcels) | works |
+| Data files: add a point | works |
+| Assistant (question and answer), admin panel account list, work mode screen | works |
+| Finger tap, drag and pinch on the calculator map | works |
+| Open a DXF, select and review a parcel; plotting screen fits | works |
+
+**Not checked yet:** sign-in against the real Firebase, password reset email, admin actions on an account,
+saving a CAD parcel, DWG, and a real phone (including the Z Fold). The compressed-archive code has no button in
+the app, on Windows or on the phone.
