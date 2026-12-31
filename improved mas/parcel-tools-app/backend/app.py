@@ -100,7 +100,8 @@ def _guard_api_requests():
     """Block DNS-rebinding (foreign Host header) and unauthenticated access to the API."""
     host = (request.host or '').rsplit(':', 1)[0].strip('[]').lower()
     web = web_mode.enabled()
-    if host not in _ALLOWED_HOSTS and not (web and host == web_mode.public_host()):
+    if (host not in _ALLOWED_HOSTS and not (web and host == web_mode.public_host())
+            and not (web and request.path == '/api/health')):  # hosting health checks; reveals nothing
         return jsonify({'error': 'Invalid host'}), 421
     if request.method == 'OPTIONS' or not request.path.startswith('/api/'):
         return None

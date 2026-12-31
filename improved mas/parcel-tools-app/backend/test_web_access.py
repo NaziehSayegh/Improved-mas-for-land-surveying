@@ -74,8 +74,10 @@ def test_stranger_cannot_trigger_password_emails(web, monkeypatch):
 
 
 def test_hosts(web):
-    assert web.get('/api/health').status_code == 200
-    assert web.get('/api/health', headers={'Host': 'evil.example.net'}).status_code == 421
+    assert web.get('/api/license/status').status_code == 200
+    assert web.get('/api/license/status', headers={'Host': 'evil.example.net'}).status_code == 421
+    # A hosting company's health check calls by an internal address
+    assert web.get('/api/health', headers={'Host': '10.0.0.7:8080'}).status_code == 200
 
 
 def test_debug_paths_is_gone(web):

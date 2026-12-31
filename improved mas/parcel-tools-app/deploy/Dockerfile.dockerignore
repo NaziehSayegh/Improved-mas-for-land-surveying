@@ -1,0 +1,15 @@
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+dist
+dist-electron
+backend/python-embed
+backend/data
+backend/test_data
+backend/test_*.py
+backend/conftest.py
+backend/fake_firebase.py
+backend/serviceAccountKey.json
+backend/list_users.py
+backend/make_admin.py
+backend/*.sql
