@@ -2874,6 +2874,7 @@ _PDF_FONT_CANDIDATES = [
     r'C:\Windows\Fonts\tahoma.ttf', r'C:\Windows\Fonts\arial.ttf', r'C:\Windows\Fonts\segoeui.ttf',
     '/Library/Fonts/Arial Unicode.ttf', '/System/Library/Fonts/Supplemental/Arial.ttf',
     '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf',
+    '/data/data/com.termux/files/usr/share/fonts/TTF/DejaVuSans.ttf',  # the phone install
 ]
 
 

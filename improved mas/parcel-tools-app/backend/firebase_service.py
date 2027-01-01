@@ -8,7 +8,11 @@ import os
 from atomic_io import atomic_write_text
 from datetime import datetime, timezone
 from firebase_config import get_firestore_client, is_firebase_available, get_firebase_api_key, get_firebase_project_id
-from google.cloud.firestore_v1.base_query import FieldFilter
+try:
+    from google.cloud.firestore_v1.base_query import FieldFilter
+except ImportError:  # phone install: queries go through rest_firestore, which only reads these three
+    from collections import namedtuple
+    FieldFilter = namedtuple('FieldFilter', 'field_path op_string value')
 
 
 def utc_now_iso():

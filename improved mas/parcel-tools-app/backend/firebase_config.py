@@ -3,8 +3,11 @@ Firebase Configuration Module
 Initializes Firebase Admin SDK with offline support and fallback mechanisms
 """
 
-import firebase_admin
-from firebase_admin import credentials, firestore, auth
+try:
+    import firebase_admin
+    from firebase_admin import credentials, firestore, auth
+except ImportError:  # the phone install leaves it out: sign-in works through REST, like any customer PC
+    firebase_admin = credentials = firestore = auth = None
 import os
 import json
 
@@ -62,7 +65,7 @@ def initialize_firebase():
     try:
         # The admin key must NOT live inside the installed app (every customer would get it). It is looked for in
         # the environment and in the admin's own user-data folder; the old in-folder location is kept for development.
-        service_account_path = find_service_account_key()
+        service_account_path = find_service_account_key() if firebase_admin else None
 
         if service_account_path:
             print(f"[Firebase] Using service account key: {service_account_path}")

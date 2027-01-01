@@ -1,0 +1,11 @@
+# Like backend/requirements.txt, without firebase-admin (very hard to build on Android; sign-in does not need it).
+# numpy and Pillow come from Termux packages.
+Flask==3.0.0
+flask-cors==4.0.0
+requests==2.31.0
+reportlab==4.0.7
+ezdxf>=1.2.0
+arabic-reshaper==3.0.0
+python-bidi==0.4.2
+six>=1.16
+gunicorn==23.0.0
