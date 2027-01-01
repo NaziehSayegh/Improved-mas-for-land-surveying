@@ -10,7 +10,7 @@ if curl -fs -m 3 "$URL/api/health" >/dev/null 2>&1; then open_app; exit 0; fi
 
 export PARCEL_TOOLS_WEB=1 PARCEL_TOOLS_OWNER_EMAIL PARCEL_TOOLS_PUBLIC_HOST=localhost
 export PARCEL_TOOLS_DATA="$HOME/parcel-tools-data"   # your projects; updating the app leaves this alone
-command -v termux-wake-lock >/dev/null && termux-wake-lock   # stop Android pausing the app
+termux-wake-lock 2>/dev/null || true   # stop Android pausing the app; never block the start
 (for _ in $(seq 60); do sleep 1; curl -fs -m 3 "$URL/api/health" >/dev/null 2>&1 && break; done; open_app) &
 echo "Parcel Tools is starting. Leave Termux open in the background."
 # 127.0.0.1: nothing else on the network can reach it
